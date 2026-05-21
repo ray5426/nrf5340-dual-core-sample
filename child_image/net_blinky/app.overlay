@@ -1,0 +1,36 @@
+// To get started, press Ctrl+Space to bring up the completion menu and view the available nodes.
+
+// You can also use the buttons in the sidebar to perform actions on nodes.
+// Actions currently available include:
+
+// * Enabling / disabling the node
+// * Adding the bus to a bus
+// * Removing the node
+// * Connecting ADC channels
+
+// For more help, browse the DeviceTree documentation at https://docs.zephyrproject.org/latest/guides/dts/index.html
+// You can also visit the nRF DeviceTree extension documentation at https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/guides/ncs_configure_app.html#devicetree-support-in-the-extension
+/ {
+
+	reserved-memory {
+
+		/* app TX  →  net RX  (0x2007F000, 2 KB) */
+		sram_net_rx: memory@2007F000 {
+			reg = <0x2007F000 0x0800>;
+		};
+
+		/* app RX  →  net TX  (0x2007F800, 2 KB) */
+		sram_net_tx: memory@2007F800 {
+			reg = <0x2007F800 0x0800>;
+		};
+	};
+
+	ipc1: ipc1 {
+		compatible = "zephyr,ipc-icmsg";
+		tx-region = <&sram_net_tx>;
+		rx-region = <&sram_net_rx>;
+		mboxes = <&mbox 2>, <&mbox 3>;
+		mbox-names = "rx", "tx";
+		status = "okay";
+	};
+};

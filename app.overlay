@@ -1,0 +1,43 @@
+/* 1. Remove LED1 from app core — net core owns it */
+/ {
+	aliases {
+		/delete-property/ led1;
+	};
+};
+
+&led1 {
+	status = "disabled";
+};
+
+/* 2. Forward P1.07 (LED1) to the net core */
+/ {
+	gpio_fwd: nrf-gpio-forwarder {
+		led {
+			gpios = <&gpio1 7 0>;
+		};
+	};
+};
+
+/ {
+	reserved-memory {
+
+		/* app TX → net RX (2 KB) */
+		sram_ipc1_tx: memory@2007F000 {
+			reg = <0x2007F000 0x0800>;
+		};
+
+		/* app RX ← net TX (2 KB) */
+		sram_ipc1_rx: memory@2007F800 {
+			reg = <0x2007F800 0x0800>;
+		};
+	};
+
+	ipc1: ipc1 {
+		compatible = "zephyr,ipc-icmsg";
+		tx-region = <&sram_ipc1_tx>;
+		rx-region = <&sram_ipc1_rx>;
+		mboxes = <&mbox 2>, <&mbox 3>;
+		mbox-names = "tx", "rx";
+		status = "okay";
+	};
+};
